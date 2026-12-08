@@ -17,7 +17,7 @@ def _pad_callsign(callsign):
     return normalized
 
 
-def ax25_address(callsign, ssid, last=False):
+def ax25_address(callsign, ssid, last=False, command_bit=False):
     """Codifica una entrada del campo de direcciones AX.25."""
     if not isinstance(callsign, str):
         raise TypeError("callsign debe ser un texto")
@@ -34,6 +34,8 @@ def ax25_address(callsign, ssid, last=False):
 
     # Los bits 5 y 6 se establecen según el formato de direcciones AX.25.
     ssid_byte = 0x60 | ((ssid & 0x0F) << 1)
+    if command_bit:
+        ssid_byte |= 0x80
     if last:
         ssid_byte |= 0x01
     encoded.append(ssid_byte)
@@ -57,13 +59,13 @@ def ax25_fcs(data):
     return bytes((crc & 0xFF, (crc >> 8) & 0xFF))
 
 
-def make_ui_frame(destination, dest_ssid, source, source_ssid, payload):
+def make_ui_frame(destination, dest_ssid, source, source_ssid, payload, command_bit=False):
     """Construye una trama UI AX.25 sin incluir las banderas."""
     if not isinstance(payload, (bytes, bytearray)):
         raise TypeError("payload debe ser bytes o bytearray")
 
     frame = bytearray()
-    frame.extend(ax25_address(destination, dest_ssid, last=False))
+    frame.extend(ax25_address(destination, dest_ssid, last=False, command_bit=command_bit))
     frame.extend(ax25_address(source, source_ssid, last=True))
     frame.append(CONTROL_UI)
     frame.append(PID_NO_LAYER_3)

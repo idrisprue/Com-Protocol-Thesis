@@ -1,43 +1,51 @@
 # Protocolo de comunicaciones para Pehuensat III
 
-Proyecto de tesis de Ingeniería Electrónica, Universidad Nacional del Comahue.
+Tesis de Ingeniería Electrónica — Universidad Nacional del Comahue.
 
-Implementación experimental de AX.25 a 1200 bit/s con Raspberry Pi Pico y módem MX614 (AFSK Bell 202). Incluye generación de tickets de 16 bytes, recepción UI, modo conectado y pruebas con radio DRA818U.
+La idea del proyecto es que la Pico pueda armar un mensaje, enviarlo por el módem y la radio, y que del otro lado se pueda recuperar la información sin errores. Usamos AX.25 a 1200 bit/s, el MX614 y, para las pruebas actuales, la radio DRA818U.
 
-## Organización
+## Si querés hacer una prueba, empezá acá
 
-- `lib/`: implementación reutilizable.
-- `main.py`: programa de integración experimental; no es firmware final validado.
-- `experiments/`: programas de laboratorio (módem, beacon, recepción y radio).
-- `tests/`: pruebas automatizadas en Python.
-- `config/`: configuración de Dire Wolf.
-- `docs/`: instrucciones y descripción técnica.
+| Qué querés probar | Qué archivo usar |
+|---|---|
+| Los tonos del módem | experiments/modem/tone_1200.py o tone_2200.py |
+| Recibir mensajes desde EasyTerm | experiments/reception/receive_connected.py |
+| Recibir un mensaje UI sin conexión | experiments/reception/receive_ui.py |
+| Enviar diez mensajes por radio | experiments/radio/transmit_ui.py |
+| Probar el beacon APRS | [Guía del beacon](experiments/beacon/README.md) |
 
-La implementación se mantiene únicamente en `lib/`. La carpeta debe conservarse como tal al copiar los archivos a la Pico; no aplanar sus módulos.
+1. Descargá esta rama desde Code → Download ZIP y descomprimila.
+2. Abrí Thonny y conectá la Pico.
+3. Copiá la carpeta lib completa a la Pico, sin sacar los archivos de adentro.
+4. Copiá el programa que quieras probar a la raíz de la Pico y ejecutalo. Si hay un main.py que arranca solo, detenelo antes de hacer la prueba.
 
-## Ejecutar pruebas sin hardware
+No hace falta cargar todos los programas ni ejecutarlos juntos.
 
-Desde la raíz, con Python 3:
+Para las pruebas pendientes de recepción y radio, seguí [esta guía paso a paso](docs/test_plan.md).
+
+## Dónde está cada cosa
+
+- lib/: el código que comparten los programas. Si hay que cambiar los pines o la frecuencia, mirá lib/settings.py.
+- experiments/: programas para probar cada parte por separado.
+- tests/: pruebas que se pueden correr en la computadora, sin conectar la Pico.
+- config/: configuración de Dire Wolf.
+- docs/: explicaciones y guías.
+- main.py: programa de integración experimental, todavía no es el firmware definitivo.
+
+## Si querés comprobar el código sin hardware
+
+Abrí una terminal en la carpeta del proyecto con Python 3 instalado y ejecutá:
 
 ```bash
 python -m unittest discover -s tests -v
-python -m experiments.beacon.01_verify_payload
-python -m experiments.beacon.02_verify_encoder
 ```
 
-## Pruebas con la Pico
+Si aparece OK, pasaron las pruebas de software. Eso no significa que la radio o el circuito ya estén funcionando bien. GitHub también ejecuta estas pruebas al subir cambios.
 
-Copiar la carpeta `lib/` completa a la raíz de la Pico. Copiar el script del ensayo elegido desde `experiments/` a la raíz de la Pico y ejecutarlo por separado. No ejecutar otro main.py simultáneamente.
+## Más información
 
-- [Guía de EasyTerm](docs/easyterm_guide.md)
-- [Plan de pruebas de diciembre](docs/test_plan.md)
-- [Pruebas de beacon](experiments/beacon/README.md)
-- [Hardware](docs/hardware.md)
-- [Protocolo](docs/protocol.md)
-- [Arquitectura](docs/architecture.md)
+[Cómo funciona el sistema](docs/architecture.md) · [Cómo se arma un mensaje](docs/protocol.md) · [Conexiones](docs/hardware.md) · [EasyTerm](docs/easyterm_guide.md)
 
-Dire Wolf: `direwolf -c config/direwolf.conf` (en Windows, direwolf.exe).
+## Qué falta comprobar
 
-## Estado
-
-La recepción de mensajes largos y la transmisión por radio todavía requieren validación física. La reorganización no implica que las correcciones experimentales estén verificadas. No conectar RF directamente a entradas de audio o instrumentos sin carga y atenuación adecuadas.
+Todavía tenemos que verificar que lleguen bien los mensajes largos y que Dire Wolf pueda leer los mensajes enviados por radio. La frecuencia asignada es 433,300 MHz. Confirmar autorización del indicativo antes de transmitir y usar la carga y atenuación adecuadas; no conectar la salida de potencia directamente a una entrada de audio o al analizador.
