@@ -1,38 +1,47 @@
-# Pruebas de diciembre — sincronización AX.25
+# Pruebas de diciembre
 
-Héctor, dejé esta rama aparte para no tocar la versión que ya veníamos usando. La idea es ver si podemos mejorar la recepción de los mensajes largos y comprobar la transmisión por radio con mensajes cortos.
+Dejé esta rama aparte para no modificar el código que ya veníamos probando. La idea es solucionar lo de los mensajes largos que se desincronizaban y ver si podemos recibir bien los mensajes enviados por radio.
 
 ## Qué cambié
 
-- En connected_ax25.py reservé el buffer antes de DET y corregí el período de muestreo: ahora alterna 104 y 105 us para llegar a 9600 muestras/s en promedio. Si se pierde un período, se corta la captura y se informa en consola.
-- En lib/ax25_rx.py mantuve la búsqueda original de ocho fases y agregué una segunda opción que ajusta la fase con las transiciones de RXD. Es experimental. Se informa qué método funcionó y cuántos candidatos se rechazaron por formato o FCS (no son paquetes únicos).
-- radio_tx_test.py reutiliza las funciones AX.25 del repo, transmite diez tramas UI con 16 bytes numerados, verifica respuestas AT y activa el módem antes del PTT. No es una baliza APRS de posición.
+- Ajusté los tiempos con los que la Pico lee los bits y preparé la memoria antes de empezar a recibir, para intentar no perder información.
+- Agregué una segunda forma de decodificar que intenta corregir el desfase si la primera no funciona.
+- Agregué mensajes en consola para saber mejor qué pasó cuando no llega una trama válida.
+- Adapté el código de la radio para mandar diez mensajes cortos de 16 bytes, que es el tamaño de los tickets que necesitamos transmitir.
 
-## Cómo probar
+## Cómo probarlo
 
-En la PC:
-```sh
-git clone -b fix/ax25-synchronization https://github.com/idrisprue/Com-Protocol-Thesis.git
-cd Com-Protocol-Thesis
-```
-Si ya tienen el repo: git fetch origin y git switch fix/ax25-synchronization (guardar cambios locales antes).
+Descargar esta rama (fix/ax25-synchronization), copiar la carpeta lib completa y los archivos connected_ax25.py y radio_tx_test.py a la Pico. Ejecutar uno por vez, sin otro main.py corriendo.
 
-Copiar lib/ completo y connected_ax25.py y radio_tx_test.py a la Pico. Ejecutar un programa por vez desde VS Code/MicroPico; no dejar otro main.py ejecutándose en paralelo.
+### 1. Recepción
 
-### 1. Recepción (primero)
+Con el mismo montaje que usamos antes, ejecutar connected_ax25.py y conectar EasyTerm a NQNGND-0.
 
-Usar el mismo montaje que funcionó con EasyTerm. Ejecutar connected_ax25.py, conectar a NQNGND-0 y mandar 10 mensajes separados de cada longitud: 16, 23, 32 y 64 caracteres ASCII. Por ejemplo 0123456789ABCDEF para 16. Contar posibles CR/LF y PID aparte. Esperar la respuesta antes de enviar el siguiente. Guardar consola completa, incluso si falla. Anotar cuántos llegaron bien y si hubo reintentos. Si aparece atraso RX, avisarme; no es lo mismo que un FCS inválido.
+Mandar estos mensajes de a uno, diez veces cada uno si hay tiempo:
 
-### 2. Transmisión por radio
+- 16 caracteres: 0123456789ABCDEF
+- 23 caracteres: 12345678901234567890123
+- 32 caracteres: 0123456789ABCDEF0123456789ABCDEF
+- 64 caracteres: repetir el de 32 dos veces.
 
-Ejecutar radio_tx_test.py con el DRA818U conectado: UART0 GPIO0 TX / GPIO1 RX cruzados con la radio, PTT GPIO2 activo bajo, masa común y niveles compatibles. Mantener el acondicionamiento de audio que corresponda al esquema. Completar FREQ e indicativo autorizado antes de emitir; verificar frecuencia real y usar carga/atenuación adecuada en banco. No conectar salida RF de potencia directamente al analizador ni a una entrada de audio.
+Esperar la respuesta antes de mandar el siguiente. Guardar la consola completa y anotar cuántos mensajes llegaron bien. Si EasyTerm agrega un salto de línea o hace reintentos, anotarlo también.
 
-Dire Wolf en AFSK 1200, con audio del receptor. Deberían aparecer TEST000000000000 hasta TEST000000000009 como información AX.25 UI. Guardar consola AT y audio WAV aunque no decodifique. Si hay tiempo, grabar también TXOUT del MX614 con entrada de audio acondicionada para comparar. Si un comando AT falla, guardar respuesta y no saltar la validación sin revisar el manual de esa versión.
+### 2. Transmisión con la radio
 
-## Hardware
+Usar el mismo montaje de la prueba anterior. Ejecutar radio_tx_test.py después de completar FREQ e indicativo autorizado. El código usa GPIO0 y GPIO1 para UART y GPIO2 para PTT (activo en bajo); confirmar que coincidan con el montaje.
 
-De las pruebas anteriores tengo anotado el puente del operacional, uso del ecualizador y resistencia de 120 ohm entre RX audio y GND. Falta confirmar los nodos exactos y el estado de CLK con esquema o continuidad. El software supone RXD directo sin retiming. No cambiar puentes ni resistencia a ciegas. Anotar amplitudes y si son RMS o pico a pico.
+El programa manda diez mensajes, desde TEST000000000000 hasta TEST000000000009. La idea es ver si Dire Wolf (AFSK 1200) los recibe completos.
 
-## Pendientes
+Guardar la consola de la Pico y, si pueden, una grabación WAV del audio recibido, aunque no decodifique. Si falla algún comando AT, guardar la respuesta sin saltar el error. Confirmar la frecuencia real y usar carga y atenuación adecuadas para el ensayo; no conectar RF de potencia directamente al analizador ni a audio.
 
-La ventana RX sigue siendo de 700 ms; si una trama queda cortada habrá que ajustar la captura. La prueba de fase no sustituye una recuperación de reloj robusta. No está validado todavía en la Pico ni por RF. El objetivo mínimo es recibir los tickets de 16 bytes sin errores; no se impone un límite artificial al receptor. No confundir emisión RF con decodificación correcta.
+## Cosas que me faltan confirmar
+
+- Qué pines del MX614 puentearon y cómo quedó conectado el ecualizador.
+- Qué nivel tiene CLK (el código supone funcionamiento sin retiming).
+- Dónde quedó la resistencia de 120 ohms respecto del capacitor de entrada.
+
+Por ahora no cambiaría nada del circuito. Si tienen tiempo de medir audio, anotar también si los valores son RMS o pico a pico.
+
+## Notas
+
+La captura sigue siendo de 700 ms. Si aparece un aviso de atraso, significa que la Pico no pudo mantener el tiempo de lectura; no es lo mismo que un error de FCS. Los rechazos que muestra la consola pueden contar varias veces una misma trama. El ajuste de fase es experimental y todavía falta probar el código en la Pico. No puse un límite de 16 bytes al receptor: ese es el tamaño mínimo que necesitamos validar para los tickets.
