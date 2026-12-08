@@ -100,7 +100,7 @@ def _candidate_frames(bits):
         start = end
 
 
-def decode_levels(levels, initial_level=1):
+def decode_levels(levels, initial_level=1, stats=None):
     """Devuelve las tramas AX.25 válidas encontradas en niveles NRZI.
 
     Las tramas se devuelven sin banderas, como bytes crudos e incluyendo el FCS.
@@ -112,12 +112,16 @@ def decode_levels(levels, initial_level=1):
             body_bits = bit_unstuff(candidate)
             frame = bits_to_bytes_lsb_first(body_bits)
         except ValueError:
+            if stats is not None:
+                stats['formato'] += 1
             continue
 
         # Dos direcciones (14 bytes), control (1 byte) y FCS (2 bytes).
         if len(frame) < 17:
             continue
         if frame[-2:] != ax25_fcs(frame[:-2]):
+            if stats is not None:
+                stats['fcs'] += 1
             continue
         frames.append(frame)
     return frames
@@ -276,16 +280,44 @@ def sampled_levels(samples, samples_per_bit=8):
     return candidates
 
 
+def tracked_levels(samples, samples_per_bit=8, phase=0):
+    """Ajusta el centro del bit usando los cambios de nivel de RXD."""
+    levels = []
+    n = samples_per_bit
+    center = phase + n // 2
+    edge = 1
+    while center < len(samples):
+        # Buscar transiciones hasta el centro previsto.
+        while edge <= center and edge < len(samples):
+            if samples[edge] != samples[edge - 1]:
+                target = edge + n // 2
+                error = (target - center + n // 2) % n - n // 2
+                if error > 0:
+                    center += 1
+                elif error < 0:
+                    center -= 1
+            edge += 1
+        if center >= len(samples):
+            break
+        levels.append(1 if samples[center] else 0)
+        center += n
+    return levels
+
+
 def decode_samples(samples, initial_level=1, samples_per_bit=8):
-    """Decodifica RXD sobremuestreado probando todas las fases."""
-    # Procesa una fase por vez para no reservar simultáneamente ocho listas.
-    for phase in range(samples_per_bit):
-        levels = []
-        index = phase + (samples_per_bit // 2)
-        while index < len(samples):
-            levels.append(1 if samples[index] else 0)
-            index += samples_per_bit
-        frames = decode_levels(levels, initial_level=initial_level)
-        if frames:
-            return frames
+    """Primero conserva el metodo original; luego prueba ajuste de fase."""
+    stats = {"formato": 0, "fcs": 0}
+    for tracking in (False, True):
+        for phase in range(samples_per_bit):
+            if tracking:
+                levels = tracked_levels(samples, samples_per_bit, phase)
+            else:
+                levels = [1 if samples[i] else 0 for i in
+                          range(phase + samples_per_bit // 2,
+                                len(samples), samples_per_bit)]
+            frames = decode_levels(levels, initial_level, stats)
+            if frames:
+                print("RX metodo:", "fase ajustable" if tracking else "fase fija")
+                return frames
+    print("RX candidatos rechazados (incluye fases repetidas):", stats)
     return []
