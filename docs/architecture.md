@@ -1,7 +1,13 @@
-# Arquitectura
+# Cómo funciona el sistema
 
-En transmisión, la aplicación construye el payload, lo encapsula en AX.25, aplica bit stuffing y NRZI, y entrega los niveles digitales al MX614. El módem genera la señal AFSK que se aplica a la radio.
+## Cuando enviamos un mensaje
 
-En recepción, el MX614 demodula la señal y la Pico muestrea RXD, reconstruye los bits, valida el FCS e interpreta la trama. El modo conectado responde a las tramas de control de EasyTerm.
+La Pico arma el mensaje y le agrega la información que necesita AX.25 para que del otro lado sepan quién lo mandó y puedan comprobar si llegó bien. Después convierte el mensaje en una secuencia de niveles digitales que entrega al MX614. El módem convierte esos niveles en tonos y la radio los transmite.
 
-La lógica de protocolo reside en lib/. Los programas de experiments/ permiten verificar por separado las distintas etapas. La sincronización y la integración por radio permanecen en validación.
+## Cuando recibimos un mensaje
+
+La radio entrega el audio al MX614. El módem recupera los niveles digitales y la Pico los lee para reconstruir el mensaje. Si la comprobación de errores (FCS) falla, no damos el mensaje por válido.
+
+Con EasyTerm también podemos probar el ida y vuelta: la Pico recibe un pedido de conexión y responde. Es una prueba de laboratorio, no una implementación completa de todas las funciones de AX.25.
+
+Todavía falta comprobar la recepción de mensajes largos y el envío por radio.
