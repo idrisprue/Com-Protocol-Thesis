@@ -6,9 +6,9 @@ from lib.mx614 import MX614
 from lib.ax25_connected import frame_to_nrzi_levels
 from lib.ax25 import ax25_fcs
 
-FREQ = ""  # Completar con frecuencia autorizada de ensayo.
-CALL = "PEHUEN"  # Sustituir por indicativo autorizado para ensayo radiado.
-SSID = 3
+FREQ = "433.3000"  # Frecuencia asignada para la prueba.
+CALL = "NQNGND"  # Confirmar autorización para transmisión radiada.
+SSID = 0
 modem = MX614(8,9,10,11,12,13)
 ptt = Pin(2, Pin.OUT, value=1)
 radio = UART(0, baudrate=9600, tx=Pin(0), rx=Pin(1), timeout=1000)
