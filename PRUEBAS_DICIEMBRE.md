@@ -1,47 +1,58 @@
 # Pruebas de diciembre
 
-Dejé esta rama aparte para no modificar el código que ya veníamos probando. La idea es solucionar lo de los mensajes largos que se desincronizaban y ver si podemos recibir bien los mensajes enviados por radio.
+Dejé esta rama aparte para no tocar la versión anterior. La idea es ver si podemos recibir mensajes más largos sin errores y comprobar que los mensajes enviados por radio lleguen a la computadora.
 
-## Qué cambié
+## Qué cambié y por qué
 
-- Ajusté los tiempos con los que la Pico lee los bits y preparé la memoria antes de empezar a recibir, para intentar no perder información.
-- Agregué una segunda forma de decodificar que intenta corregir el desfase si la primera no funciona.
-- Agregué mensajes en consola para saber mejor qué pasó cuando no llega una trama válida.
-- Adapté el código de la radio para mandar diez mensajes cortos de 16 bytes, que es el tamaño de los tickets que necesitamos transmitir.
+En las pruebas anteriores algunos mensajes llegaban bien, pero al aumentar su longitud empezaban a fallar.
 
-## Cómo probarlo
+La Pico tiene que leer los datos que entrega el MX614 a intervalos muy precisos. Si se atrasa un poco en cada lectura, ese error puede acumularse a medida que avanza el mensaje. Es una posible explicación de lo que vimos, pero todavía no sabemos si es la causa.
 
-Descargar esta rama (fix/ax25-synchronization), copiar la carpeta lib completa y los archivos connected_ax25.py y radio_tx_test.py a la Pico. Ejecutar uno por vez, sin otro main.py corriendo.
+Por eso ajusté los tiempos de lectura, preparé la memoria antes de recibir y agregué una segunda forma de intentar recuperar el mensaje cuando la primera falla. También agregué avisos en consola para distinguir los problemas de lectura de los mensajes que llegan con errores.
 
-### 1. Recepción
+Para la radio preparé una prueba que manda diez mensajes de 16 caracteres, porque nuestros tickets contienen 16 bytes de información.
 
-Con el mismo montaje que usamos antes, ejecutar connected_ax25.py y conectar EasyTerm a NQNGND-0.
+## 1. Probar la recepción
 
-Mandar estos mensajes de a uno, diez veces cada uno si hay tiempo:
+Descargar la rama fix/ax25-synchronization y copiar a la Pico la carpeta lib completa y los archivos connected_ax25.py y radio_tx_test.py. Ejecutar un programa por vez, sin otro main.py corriendo.
+
+Usar el mismo circuito de las pruebas anteriores, ejecutar connected_ax25.py y conectar EasyTerm a NQNGND-0.
+
+Enviar estos mensajes por separado, diez veces cada uno si hay tiempo:
 
 - 16 caracteres: 0123456789ABCDEF
 - 23 caracteres: 12345678901234567890123
 - 32 caracteres: 0123456789ABCDEF0123456789ABCDEF
-- 64 caracteres: repetir el de 32 dos veces.
+- 64 caracteres: repetir el mensaje de 32 dos veces.
 
-Esperar la respuesta antes de mandar el siguiente. Guardar la consola completa y anotar cuántos mensajes llegaron bien. Si EasyTerm agrega un salto de línea o hace reintentos, anotarlo también.
+Esperar la respuesta antes de enviar el siguiente. Anotar cuántos mensajes llegaron correctamente de cada longitud y guardar la consola completa. Si EasyTerm reenvía algún mensaje o agrega un salto de línea, anotarlo.
 
-### 2. Transmisión con la radio
+Si la consola avisa que hubo un atraso, significa que la Pico no pudo leer los datos a tiempo. Si avisa que el mensaje no es válido, significa que no pudo reconstruirlo correctamente. No hace falta contar cada aviso como un mensaje perdido, porque el programa puede intentar leer el mismo mensaje varias veces.
 
-Usar el mismo montaje de la prueba anterior. Ejecutar radio_tx_test.py después de completar FREQ e indicativo autorizado. El código usa GPIO0 y GPIO1 para UART y GPIO2 para PTT (activo en bajo); confirmar que coincidan con el montaje.
+La Pico sigue guardando datos durante 700 ms cada vez que detecta una señal. Si un mensaje queda cortado por ese tiempo, tendremos que revisarlo.
 
-El programa manda diez mensajes, desde TEST000000000000 hasta TEST000000000009. La idea es ver si Dire Wolf (AFSK 1200) los recibe completos.
+## 2. Probar la transmisión por radio
 
-Guardar la consola de la Pico y, si pueden, una grabación WAV del audio recibido, aunque no decodifique. Si falla algún comando AT, guardar la respuesta sin saltar el error. Confirmar la frecuencia real y usar carga y atenuación adecuadas para el ensayo; no conectar RF de potencia directamente al analizador ni a audio.
+Usar el mismo montaje de la prueba anterior. Antes de ejecutar radio_tx_test.py, completar FREQ con la frecuencia autorizada para la prueba y el indicativo correspondiente. Confirmar que las conexiones de la radio coincidan con el código: GPIO0 y GPIO1 para comunicación con la radio y GPIO2 para activar la transmisión (nivel bajo).
 
-## Cosas que me faltan confirmar
+El programa manda diez mensajes numerados, desde TEST000000000000 hasta TEST000000000009.
 
-- Qué pines del MX614 puentearon y cómo quedó conectado el ecualizador.
-- Qué nivel tiene CLK (el código supone funcionamiento sin retiming).
-- Dónde quedó la resistencia de 120 ohms respecto del capacitor de entrada.
+En la computadora, usar Dire Wolf configurado a 1200 bps y comprobar si aparecen esos mensajes completos. Escuchar la radio no alcanza para saber si los datos llegaron bien.
 
-Por ahora no cambiaría nada del circuito. Si tienen tiempo de medir audio, anotar también si los valores son RMS o pico a pico.
+Guardar la consola de la Pico y, si pueden, una grabación WAV del audio recibido, aunque Dire Wolf no consiga leerlo. Si aparece un error al configurar la radio, guardar el mensaje y no continuar hasta revisarlo.
 
-## Notas
+Verificar la frecuencia real de transmisión y usar la carga y atenuación adecuadas para la prueba. No conectar directamente la salida de potencia de la radio al analizador ni a una entrada de audio.
 
-La captura sigue siendo de 700 ms. Si aparece un aviso de atraso, significa que la Pico no pudo mantener el tiempo de lectura; no es lo mismo que un error de FCS. Los rechazos que muestra la consola pueden contar varias veces una misma trama. El ajuste de fase es experimental y todavía falta probar el código en la Pico. No puse un límite de 16 bytes al receptor: ese es el tamaño mínimo que necesitamos validar para los tickets.
+## 3. Sobre el circuito
+
+Por ahora mantengamos el circuito tal como quedó después de las pruebas anteriores.
+
+Solo necesito saber qué conexiones modificaron cuando usaron el amplificador y el ecualizador del MX614, y en qué punto colocaron la resistencia de 120 ohms. Una foto marcada o un dibujo de las conexiones me sirve para actualizar el esquemático.
+
+CLK ya está conectado a VDD, así que no hace falta modificarlo ni volver a comprobarlo como parte de estas pruebas.
+
+## Qué queremos comprobar
+
+Primero, que podamos recibir los mensajes de 16 bytes que necesitamos para los tickets. Después, ver si también llegan correctamente los mensajes más largos. Por último, comprobar que los mensajes enviados por radio se puedan leer en la computadora.
+
+Los cambios de software todavía son experimentales y falta validarlos con la Pico. No estamos dando por solucionado el problema hasta ver los resultados.
