@@ -33,7 +33,7 @@ Para una prueba por cable, utilizar la atenuación o carga indicada por el direc
 
 Copiar a la Pico:
 
-- `connected_ax25.py`
+- `experiments/reception/receive_connected.py`
 - `lib/ax25.py`
 - `lib/ax25_rx.py`
 - `lib/ax25_connected.py`
@@ -44,7 +44,7 @@ La estación local configurada en el programa es `NQNGND`. El programa cambia au
 
 ## Procedimiento
 
-1. Conectar la Pico y abrir `connected_ax25.py` en Thonny.
+1. Conectar la Pico y abrir `experiments/reception/receive_connected.py` en Thonny.
 2. Ejecutar el programa.
 3. Confirmar que aparezca `RESPONDEDOR PARA EASYTERM`.
 4. Desde EasyTerm iniciar una conexión AX.25 hacia `NQNGND`.
@@ -81,7 +81,7 @@ Respuesta transmitida
 - `I recibida` + payload visible: la Pico recibió datos de la conexión.
 - EasyTerm sigue esperando después de `SABME`: revisar el camino TX de la Pico hacia EasyTerm, el modo TX del MX614 y el nivel de audio.
 - Nunca aparece `FCS: OK`: revisar el camino RX hacia el MX614, RXD/GP9, DET, CLK, audio y temporización.
-- Aparece `MemoryError`: volver a cargar la versión actual de `connected_ax25.py` y `lib/ax25_rx.py`.
+- Aparece `MemoryError`: volver a cargar la versión actual de `experiments/reception/receive_connected.py` y `lib/ax25_rx.py`.
 
 ## Aclaración del alcance
 

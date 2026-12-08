@@ -14,9 +14,9 @@ Para la radio preparé una prueba que manda diez mensajes de 16 caracteres, porq
 
 ## 1. Probar la recepción
 
-Descargar la rama fix/ax25-synchronization y copiar a la Pico la carpeta lib completa y los archivos connected_ax25.py y radio_tx_test.py. Ejecutar un programa por vez, sin otro main.py corriendo.
+Descargar la rama fix/ax25-synchronization y copiar a la Pico la carpeta lib completa y los archivos experiments/reception/receive_connected.py y experiments/radio/transmit_ui.py. Ejecutar un programa por vez, sin otro main.py corriendo.
 
-Usar el mismo circuito de las pruebas anteriores, ejecutar connected_ax25.py y conectar EasyTerm a NQNGND-0.
+Usar el mismo circuito de las pruebas anteriores, ejecutar experiments/reception/receive_connected.py y conectar EasyTerm a NQNGND-0.
 
 Escribir cada uno de estos mensajes directamente en EasyTerm y presionar Enter para enviarlo a la Pico. Repetir diez veces cada uno si hay tiempo:
 
@@ -33,7 +33,7 @@ La Pico sigue guardando datos durante 700 ms cada vez que detecta una señal. Si
 
 ## 2. Probar la transmisión por radio
 
-Usar el mismo montaje que utilizaron en las pruebas anteriores con la radio. El programa radio_tx_test.py configura automáticamente la frecuencia asignada de 433,300 MHz y utiliza NQNGND-0, el identificador de las pruebas anteriores. Confirmar que ese indicativo esté autorizado para transmitir por radio.
+Usar el mismo montaje que utilizaron en las pruebas anteriores con la radio. El programa experiments/radio/transmit_ui.py configura automáticamente la frecuencia asignada de 433,300 MHz y utiliza NQNGND-0, el identificador de las pruebas anteriores. Confirmar que ese indicativo esté autorizado para transmitir por radio.
 
 Las conexiones previstas son las mismas del código anterior de Héctor: GPIO0 de la Pico a RXD de la radio, GPIO1 a TXD, GPIO2 a PTT y GND común. Si el montaje coincide, no hace falta cambiar nada. El programa activa y desactiva la transmisión automáticamente.
 

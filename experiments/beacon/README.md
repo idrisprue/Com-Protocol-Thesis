@@ -5,19 +5,19 @@ Los archivos deben quedar al mismo nivel que la carpeta `lib/` del proyecto.
 
 ## Qué prueba cada archivo
 
-1. `01_verificar_payload_aprs.py`
+1. `01_verify_payload.py`
    No transmite. Verifica el formato de los payloads APRS.
 
-2. `02_verificar_codificador_ax25.py`
+2. `02_verify_encoder.py`
    No transmite. Ejecuta `make_ui_frame`, `make_ax25_bitstream` y `nrzi_encode`, y muestra si generan datos coherentes.
 
-3. `03_transmitir_un_paquete.py`
+3. `03_transmit_packet.py`
    Transmite solamente un paquete `T#` conocido tres veces. Direwolf debe mostrar exactamente el payload esperado.
 
-4. `04_transmitir_beacon_completo.py`
+4. `04_transmit_beacon.py`
    Transmite el ciclo completo: identificación, PARM, UNIT, EQNS, BITS y T#.
 
-5. `05_probar_cable_rx.py`
+5. `05_test_rx_cable.py`
    No decodifica todavía AX.25. Verifica que el pin RXD de la Pico reciba actividad cuando llega una señal al MX614.
 
 La prueba 3 confirma la cadena real de transmisión. La prueba 5 confirma únicamente actividad eléctrica en recepción. Para decodificar AX.25 en la Pico hace falta revisar las funciones de recepción del proyecto.
@@ -26,7 +26,7 @@ La prueba 3 confirma la cadena real de transmisión. La prueba 5 confirma única
 
 ### Paso 1: payload
 
-Abrir `01_verificar_payload_aprs.py` en Thonny y ejecutarlo.
+Abrir `01_verify_payload.py` en Thonny y ejecutarlo.
 
 Resultado esperado:
 
@@ -36,7 +36,7 @@ RESULTADO FINAL: OK
 
 ### Paso 2: codificador AX.25
 
-Ejecutar `02_verificar_codificador_ax25.py`.
+Ejecutar `02_verify_encoder.py`.
 
 Resultado esperado:
 
@@ -49,7 +49,7 @@ Esto todavía no demuestra que la radio transmita correctamente.
 ### Paso 3: transmisión con Direwolf
 
 1. Encender y preparar el receptor que está conectado a Direwolf.
-2. Ejecutar `03_transmitir_un_paquete.py` en la Pico.
+2. Ejecutar `03_transmit_packet.py` en la Pico.
 3. Buscar en Direwolf exactamente:
 
 ```text
@@ -60,13 +60,13 @@ Si aparece exactamente esa línea, la transmisión real funciona: AX.25, FCS, bi
 
 ### Paso 4: beacon completo
 
-Ejecutar `04_transmitir_beacon_completo.py` solamente después de que el paso 3 funcione.
+Ejecutar `04_transmit_beacon.py` solamente después de que el paso 3 funcione.
 
 ### Paso 5: recepción de la Pico
 
 1. Conectar el cable de audio de recepción al MX614.
 2. Conectar `RXD` del MX614 al GPIO9 de la Pico.
-3. Ejecutar `05_probar_cable_rx.py`.
+3. Ejecutar `05_test_rx_cable.py`.
 4. Mientras se ejecuta, transmitir el paquete de prueba desde otra radio.
 
 Resultado esperado:
