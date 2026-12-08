@@ -31,14 +31,7 @@ Para una prueba por cable, utilizar la atenuación o carga indicada por el direc
 
 ## Archivos que hay que cargar
 
-Copiar a la Pico:
-
-- `experiments/reception/receive_connected.py`
-- `lib/ax25.py`
-- `lib/ax25_rx.py`
-- `lib/ax25_connected.py`
-- `lib/mx614.py`
-- `lib/transmitter.py`
+Copiá la carpeta `lib/` completa a la Pico y el archivo `experiments/reception/receive_connected.py` a la raíz de la Pico. No hace falta copiar los demás programas.
 
 La estación local configurada en el programa es `NQNGND`. El programa cambia automáticamente el MX614 a RX para escuchar, a TX para responder y nuevamente a RX después de cada respuesta.
 
@@ -57,7 +50,7 @@ Primero:
 
 ```text
 FCS: OK
-ORIGEN: UNCO - 3
+ORIGEN: (indicativo de la estación que envía)
 EVENTO: SABME recibido: conexión módulo 128 iniciada
 Transmitiendo respuesta AX.25...
 Respuesta transmitida
@@ -81,7 +74,7 @@ Respuesta transmitida
 - `I recibida` + payload visible: la Pico recibió datos de la conexión.
 - EasyTerm sigue esperando después de `SABME`: revisar el camino TX de la Pico hacia EasyTerm, el modo TX del MX614 y el nivel de audio.
 - Nunca aparece `FCS: OK`: revisar el camino RX hacia el MX614, RXD/GP9, DET, CLK, audio y temporización.
-- Aparece `MemoryError`: volver a cargar la versión actual de `experiments/reception/receive_connected.py` y `lib/ax25_rx.py`.
+- Aparece `MemoryError`: guardá la consola y comprobá que copiaste la carpeta lib completa de esta rama. Si sigue pasando, hay que revisar el uso de memoria.
 
 ## Aclaración del alcance
 
