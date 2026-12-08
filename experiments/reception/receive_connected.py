@@ -35,6 +35,7 @@ except ImportError:
 from lib.ax25_connected import Ax25ConnectedEndpoint, frame_to_nrzi_levels
 from lib.ax25_rx import decode_samples
 from lib.mx614 import MX614
+from lib.settings import MODEM_PINS, STATION_CALLSIGN, STATION_SSID
 from lib.transmitter import NonBlockingBitTransmitter
 
 
@@ -46,8 +47,8 @@ CAPTURE_WINDOW_MS = 700
 DET_ACTIVE_LEVEL = 1
 BIT_TIME_US = int(1000000 / BIT_RATE)
 
-LOCAL_CALLSIGN = "NQNGND"
-LOCAL_SSID = 0
+LOCAL_CALLSIGN = STATION_CALLSIGN
+LOCAL_SSID = STATION_SSID
 
 
 def capture_one_frame(modem):
@@ -115,14 +116,7 @@ def main():
     print("La Pico espera SABME/SABM y responde UA automaticamente")
     print("Estacion local:", LOCAL_CALLSIGN + "-" + str(LOCAL_SSID))
 
-    modem = MX614(
-        txd_pin=8,
-        rxd_pin=9,
-        rdy_pin=10,
-        det_pin=11,
-        m0_pin=12,
-        m1_pin=13,
-    )
+    modem = MX614(*MODEM_PINS)
     modem.set_rx_1200()
     endpoint = Ax25ConnectedEndpoint(LOCAL_CALLSIGN, LOCAL_SSID)
 

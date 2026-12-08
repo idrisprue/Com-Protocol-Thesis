@@ -23,6 +23,7 @@ except ImportError:
         return new_ticks - old_ticks
 
 from lib.mx614 import MX614
+from lib.settings import MODEM_PINS
 from lib.ax25_rx import decode_samples, parse_ax25_frame
 
 
@@ -70,14 +71,7 @@ def main():
     print("Transmitir desde otra radio el paquete de prueba durante esta ejecucion:")
     print("T#001,033,050,025,120,204,00000000")
 
-    modem = MX614(
-        txd_pin=8,
-        rxd_pin=9,
-        rdy_pin=10,
-        det_pin=11,
-        m0_pin=12,
-        m1_pin=13,
-    )
+    modem = MX614(*MODEM_PINS)
     modem.set_rx_1200()
 
     samples = capture_samples(modem)

@@ -3,15 +3,16 @@ from machine import Pin, UART
 from time import sleep_ms, ticks_us, ticks_add, ticks_diff
 import gc
 from lib.mx614 import MX614
+from lib.settings import MODEM_PINS, RADIO_FREQUENCY, STATION_CALLSIGN, STATION_SSID, RADIO_PTT, RADIO_TX, RADIO_RX
 from lib.ax25_connected import frame_to_nrzi_levels
 from lib.ax25 import ax25_fcs
 
-FREQ = "433.3000"  # Frecuencia asignada para la prueba.
-CALL = "NQNGND"  # Confirmar autorización para transmisión radiada.
-SSID = 0
-modem = MX614(8,9,10,11,12,13)
-ptt = Pin(2, Pin.OUT, value=1)
-radio = UART(0, baudrate=9600, tx=Pin(0), rx=Pin(1), timeout=1000)
+FREQ = RADIO_FREQUENCY
+CALL = STATION_CALLSIGN
+SSID = STATION_SSID
+modem = MX614(*MODEM_PINS)
+ptt = Pin(RADIO_PTT, Pin.OUT, value=1)
+radio = UART(0, baudrate=9600, tx=Pin(RADIO_TX), rx=Pin(RADIO_RX), timeout=1000)
 
 def command(cmd, expected):
     while radio.any():

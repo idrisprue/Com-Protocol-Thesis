@@ -10,6 +10,7 @@ modules when needed.
 
 from lib.ax25 import make_ax25_bitstream, make_ui_frame, nrzi_encode
 from lib.mx614 import MX614
+from lib.settings import MODEM_PINS
 from lib.sample_data import SAMPLE_RECORDS, get_sample_record
 from lib.ticket import make_ticket
 from lib.transmitter import NonBlockingBitTransmitter
@@ -107,14 +108,7 @@ def build_test_levels(mode, record_name):
 
 
 def main():
-    modem = MX614(
-        txd_pin=8,
-        rxd_pin=9,
-        rdy_pin=10,
-        det_pin=11,
-        m0_pin=12,
-        m1_pin=13,
-    )
+    modem = MX614(*MODEM_PINS)
     modem.set_tx_1200()
 
     # Digital TXD can be measured at Pico GP8 / MX614 TXD.

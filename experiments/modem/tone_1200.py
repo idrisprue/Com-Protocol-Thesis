@@ -5,19 +5,13 @@ oscilloscope bring-up. It is not part of the final non-blocking protocol path.
 """
 
 from lib.mx614 import MX614
+from lib.settings import MODEM_PINS
 
 from time import sleep
 
 
 def main():
-    mx = MX614(
-        txd_pin=8,
-        rxd_pin=9,
-        rdy_pin=10,
-        det_pin=11,
-        m0_pin=12,
-        m1_pin=13,
-    )
+    mx = MX614(*MODEM_PINS)
 
     mx.set_tx_1200()
     mx.set_txd(1)

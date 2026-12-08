@@ -3,6 +3,7 @@
 
 from lib.ax25 import make_ax25_bitstream, make_ui_frame, nrzi_encode
 from lib.mx614 import MX614
+from lib.settings import MODEM_PINS
 from lib.transmitter import NonBlockingBitTransmitter
 
 try:
@@ -57,14 +58,7 @@ def transmit_once(transmitter, payload):
 
 def main():
     print("=== PRUEBA 4: BEACON APRS COMPLETO ===")
-    modem = MX614(
-        txd_pin=8,
-        rxd_pin=9,
-        rdy_pin=10,
-        det_pin=11,
-        m0_pin=12,
-        m1_pin=13,
-    )
+    modem = MX614(*MODEM_PINS)
     modem.set_tx_1200()
     transmitter = NonBlockingBitTransmitter(modem.set_txd, BIT_TIME_US)
 

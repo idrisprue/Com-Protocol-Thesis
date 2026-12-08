@@ -16,20 +16,14 @@ except ImportError:
         sleep(value / 1000000.0)
 
 from lib.mx614 import MX614
+from lib.settings import MODEM_PINS
 
 
 def main():
     print("=== PRUEBA 5: ACTIVIDAD DEL CAMINO RX ===")
     print("Transmitir un paquete desde otra radio mientras esta prueba corre.")
 
-    modem = MX614(
-        txd_pin=8,
-        rxd_pin=9,
-        rdy_pin=10,
-        det_pin=11,
-        m0_pin=12,
-        m1_pin=13,
-    )
+    modem = MX614(*MODEM_PINS)
 
     if hasattr(modem, "set_rx_1200"):
         modem.set_rx_1200()
