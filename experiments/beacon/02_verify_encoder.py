@@ -1,10 +1,7 @@
 # Verificacion del codificador AX.25/NRZI.
 # No transmite. Requiere la carpeta lib/ del proyecto.
 
-try:
-    from lib.ax25 import make_ax25_bitstream, make_ui_frame, nrzi_encode
-except ImportError:
-    from ax25 import make_ax25_bitstream, make_ui_frame, nrzi_encode
+from lib.ax25 import make_ax25_bitstream, make_ui_frame, nrzi_encode
 
 
 SOURCE = "UNCO"

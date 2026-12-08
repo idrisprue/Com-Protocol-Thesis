@@ -15,10 +15,7 @@ except ImportError:
     def sleep_us(value):
         sleep(value / 1000000.0)
 
-try:
-    from lib.mx614 import MX614
-except ImportError:
-    from mx614 import MX614
+from lib.mx614 import MX614
 
 
 def main():

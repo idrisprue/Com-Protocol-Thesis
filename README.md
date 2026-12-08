@@ -13,7 +13,7 @@ Implementación experimental de AX.25 a 1200 bit/s con Raspberry Pi Pico y móde
 - `config/`: configuración de Dire Wolf.
 - `docs/`: instrucciones y descripción técnica.
 
-Los módulos antiguos de la raíz se conservan temporalmente hasta comprobar sus dependencias y ejecutar las pruebas.
+La implementación se mantiene únicamente en `lib/`. La carpeta debe conservarse como tal al copiar los archivos a la Pico; no aplanar sus módulos.
 
 ## Ejecutar pruebas sin hardware
 

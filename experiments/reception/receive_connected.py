@@ -32,16 +32,10 @@ except ImportError:
     def ticks_diff(new_ticks, old_ticks):
         return new_ticks - old_ticks
 
-try:
-    from lib.ax25_connected import Ax25ConnectedEndpoint, frame_to_nrzi_levels
-    from lib.ax25_rx import decode_samples
-    from lib.mx614 import MX614
-    from lib.transmitter import NonBlockingBitTransmitter
-except ImportError:
-    from ax25_connected import Ax25ConnectedEndpoint, frame_to_nrzi_levels
-    from ax25_rx import decode_samples
-    from mx614 import MX614
-    from transmitter import NonBlockingBitTransmitter
+from lib.ax25_connected import Ax25ConnectedEndpoint, frame_to_nrzi_levels
+from lib.ax25_rx import decode_samples
+from lib.mx614 import MX614
+from lib.transmitter import NonBlockingBitTransmitter
 
 
 BIT_RATE = 1200

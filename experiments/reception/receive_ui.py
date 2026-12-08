@@ -22,12 +22,8 @@ except ImportError:
     def ticks_diff(new_ticks, old_ticks):
         return new_ticks - old_ticks
 
-try:
-    from lib.mx614 import MX614
-    from lib.ax25_rx import decode_samples, parse_ax25_frame
-except ImportError:
-    from mx614 import MX614
-    from ax25_rx import decode_samples, parse_ax25_frame
+from lib.mx614 import MX614
+from lib.ax25_rx import decode_samples, parse_ax25_frame
 
 
 BIT_RATE = 1200

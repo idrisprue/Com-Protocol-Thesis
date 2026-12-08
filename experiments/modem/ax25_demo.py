@@ -4,18 +4,11 @@ This file is intentionally separate from main.py so the oscilloscope test can
 stay simple and explicit during bench bring-up.
 """
 
-try:
-    from lib.ax25 import make_ax25_bitstream, make_ui_frame, nrzi_encode
-    from lib.mx614 import MX614
-    from lib.sample_data import get_sample_record
-    from lib.ticket import make_ticket
-    from lib.transmitter import NonBlockingBitTransmitter
-except ImportError:
-    from ax25 import make_ax25_bitstream, make_ui_frame, nrzi_encode
-    from mx614 import MX614
-    from sample_data import get_sample_record
-    from ticket import make_ticket
-    from transmitter import NonBlockingBitTransmitter
+from lib.ax25 import make_ax25_bitstream, make_ui_frame, nrzi_encode
+from lib.mx614 import MX614
+from lib.sample_data import get_sample_record
+from lib.ticket import make_ticket
+from lib.transmitter import NonBlockingBitTransmitter
 
 try:
     from time import ticks_diff, ticks_ms

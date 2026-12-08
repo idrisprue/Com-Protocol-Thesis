@@ -4,10 +4,7 @@ This file is intentionally minimal and blocking because it is only meant for
 oscilloscope bring-up. It is not part of the final non-blocking protocol path.
 """
 
-try:
-    from lib.mx614 import MX614
-except ImportError:
-    from mx614 import MX614
+from lib.mx614 import MX614
 
 from time import sleep
 
