@@ -16,7 +16,7 @@ from machine import Pin
 import gc
 
 try:
-    from time import ticks_diff, ticks_ms, ticks_us
+    from time import ticks_diff, ticks_ms, ticks_us, ticks_add
 except ImportError:
     from time import monotonic_ns
 
@@ -25,6 +25,9 @@ except ImportError:
 
     def ticks_ms():
         return monotonic_ns() // 1000000
+
+    def ticks_add(ticks, delta):
+        return ticks + delta
 
     def ticks_diff(new_ticks, old_ticks):
         return new_ticks - old_ticks
@@ -54,28 +57,41 @@ LOCAL_SSID = 0
 
 
 def capture_one_frame(modem):
-    """Captura una ventana corta de RXD después de detectar actividad."""
-    deadline = ticks_ms() + WAIT_FOR_DET_MS
+    """Reserva memoria antes de DET y mantiene el reloj de 9600 muestras/s."""
+    max_samples = (CAPTURE_WINDOW_MS * BIT_RATE * SAMPLES_PER_BIT) // 1000
+    gc.collect()
+    samples = bytearray(max_samples)
+    read = modem.rxd.value
+    deadline = ticks_add(ticks_ms(), WAIT_FOR_DET_MS)
     while modem.read_det() != DET_ACTIVE_LEVEL:
         if ticks_diff(ticks_ms(), deadline) >= 0:
             return bytearray()
 
-    max_samples = (CAPTURE_WINDOW_MS * BIT_RATE * SAMPLES_PER_BIT) // 1000
-    gc.collect()
-    samples = bytearray(max_samples)
-    sample_count = 0
     next_tick = ticks_us()
-    end_tick = next_tick + CAPTURE_WINDOW_MS * 1000
-    rx_pin = Pin(9, Pin.IN)
-
-    while ticks_diff(ticks_us(), end_tick) < 0 and sample_count < max_samples:
-        while ticks_diff(ticks_us(), next_tick) < 0:
-            pass
-        samples[sample_count] = rx_pin.value()
-        sample_count += 1
-        next_tick += SAMPLE_PERIOD_US
-
-    return samples[:sample_count]
+    remainder = 0
+    count = 0
+    late = 0
+    gc.disable()
+    try:
+        while count < max_samples:
+            while ticks_diff(ticks_us(), next_tick) < 0:
+                pass
+            now = ticks_us()
+            if ticks_diff(now, next_tick) >= SAMPLE_PERIOD_US:
+                late += 1
+                break  # No inventar muestras si perdimos un periodo.
+            samples[count] = read()
+            count += 1
+            remainder += 1600
+            period = SAMPLE_PERIOD_US
+            if remainder >= 9600:
+                period += 1
+                remainder -= 9600
+            next_tick = ticks_add(next_tick, period)
+    finally:
+        gc.enable()
+    print("RX muestras:", count, "captura interrumpida por atraso:", late)
+    return samples[:count]
 
 
 def transmit_frame(modem, frame):
