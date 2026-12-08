@@ -14,7 +14,7 @@ Para la radio preparé una prueba que manda diez mensajes de 16 caracteres, porq
 
 ## 1. Probar la recepción
 
-Descargar la rama fix/ax25-synchronization y copiar a la Pico la carpeta lib completa y los archivos experiments/reception/receive_connected.py y experiments/radio/transmit_ui.py. Ejecutar un programa por vez, sin otro main.py corriendo.
+Descargar la rama refactor/project-structure y copiar a la Pico la carpeta lib completa y los archivos experiments/reception/receive_connected.py y experiments/radio/transmit_ui.py. Copiar los scripts a la raíz de la Pico, junto a lib/. Ejecutar un programa por vez, sin otro main.py corriendo.
 
 Usar el mismo circuito de las pruebas anteriores, ejecutar experiments/reception/receive_connected.py y conectar EasyTerm a NQNGND-0.
 
