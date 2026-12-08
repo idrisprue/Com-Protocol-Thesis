@@ -18,7 +18,7 @@ Descargar la rama fix/ax25-synchronization y copiar a la Pico la carpeta lib com
 
 Usar el mismo circuito de las pruebas anteriores, ejecutar connected_ax25.py y conectar EasyTerm a NQNGND-0.
 
-Enviar estos mensajes por separado, diez veces cada uno si hay tiempo:
+Escribir cada uno de estos mensajes directamente en EasyTerm y presionar Enter para enviarlo a la Pico. Repetir diez veces cada uno si hay tiempo:
 
 - 16 caracteres: 0123456789ABCDEF
 - 23 caracteres: 12345678901234567890123
@@ -33,7 +33,9 @@ La Pico sigue guardando datos durante 700 ms cada vez que detecta una señal. Si
 
 ## 2. Probar la transmisión por radio
 
-Usar el mismo montaje de la prueba anterior. Antes de ejecutar radio_tx_test.py, completar FREQ con la frecuencia autorizada para la prueba y el indicativo correspondiente. Confirmar que las conexiones de la radio coincidan con el código: GPIO0 y GPIO1 para comunicación con la radio y GPIO2 para activar la transmisión (nivel bajo).
+Usar el mismo montaje que utilizaron en las pruebas anteriores con la radio. El programa radio_tx_test.py configura automáticamente la frecuencia asignada de 433,300 MHz y utiliza NQNGND-0, el identificador de las pruebas anteriores. Confirmar que ese indicativo esté autorizado para transmitir por radio.
+
+Las conexiones previstas son las mismas del código anterior de Héctor: GPIO0 de la Pico a RXD de la radio, GPIO1 a TXD, GPIO2 a PTT y GND común. Si el montaje coincide, no hace falta cambiar nada. El programa activa y desactiva la transmisión automáticamente.
 
 El programa manda diez mensajes numerados, desde TEST000000000000 hasta TEST000000000009.
 
@@ -41,7 +43,7 @@ En la computadora, usar Dire Wolf configurado a 1200 bps y comprobar si aparecen
 
 Guardar la consola de la Pico y, si pueden, una grabación WAV del audio recibido, aunque Dire Wolf no consiga leerlo. Si aparece un error al configurar la radio, guardar el mensaje y no continuar hasta revisarlo.
 
-Verificar la frecuencia real de transmisión y usar la carga y atenuación adecuadas para la prueba. No conectar directamente la salida de potencia de la radio al analizador ni a una entrada de audio.
+Comprobar con el analizador que la señal de nuestra radio esté en 433,300 MHz. Si no coincide, revisar primero si la radio aceptó los comandos de configuración y si el pico medido corresponde a nuestra transmisión, antes de modificar el hardware. Usar la carga y atenuación adecuadas para la prueba. No conectar directamente la salida de potencia de la radio al analizador ni a una entrada de audio.
 
 ## 3. Sobre el circuito
 
